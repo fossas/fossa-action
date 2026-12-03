@@ -57,6 +57,10 @@ inputs:
       The value must be a [report format](https://github.com/fossas/fossa-cli/blob/master/docs/references/subcommands/report.md#specifying-a-report-format).
       Currently only the attribution report is supported.
     required: false
+  report-output-file:
+    description: >-
+      Optional file path to write the generated attribution report instead of setting the `report` step output (avoids GitHub Actions output size limits on large reports).
+    required: false
   working-directory:
     description: >-
       The directory to analyze
@@ -64,7 +68,9 @@ inputs:
 
 outputs:
   report:
-    description: If `generate-report` is provided, this will contain the string contents of the report in the requested format.
+    description: If `generate-report` is provided (and `report-output-file` is not set), this will contain the string contents of the report in the requested format.
+  report-path:
+    description: If `report-output-file` is provided, this will contain the path where the report was written.
 
 runs:
   using: node24
