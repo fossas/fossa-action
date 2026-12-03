@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from 'fs';
+import { dirname } from 'path';
 import { error, setFailed, setOutput } from '@actions/core';
 import { exec, ExecListeners } from '@actions/exec';
 import {
@@ -13,6 +15,7 @@ import {
   CONFIG,
   DEBUG,
   REPORT_FORMAT,
+  REPORT_OUTPUT_FILE,
   WORKING_DIRECTORY,
 } from './config.js';
 import { fetchFossaCli } from './download-cli.js';
@@ -147,7 +150,13 @@ export async function report(): Promise<void> {
     throw new Error(`FOSSA failed to scan`);
   }
 
-  setOutput('report', stdout);
+  if (REPORT_OUTPUT_FILE) {
+    mkdirSync(dirname(REPORT_OUTPUT_FILE), { recursive: true });
+    writeFileSync(REPORT_OUTPUT_FILE, stdout, 'utf8');
+    setOutput('report-path', REPORT_OUTPUT_FILE);
+  } else {
+    setOutput('report', stdout);
+  }
 }
 
 async function run() {
