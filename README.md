@@ -66,7 +66,7 @@ jobs:
 
 The value should be set to a [report format](https://github.com/fossas/fossa-cli/blob/master/docs/references/subcommands/report.md#specifying-a-report-format).
 
-The report's content is set as an output. Write the output to a file as needed.
+The report is written to a file whose path is set as the `report-file` output. The report's content is also set as the `report` output, but large reports fail with `Maximum object size exceeded` when it is used in a `${{ }}` expression, so prefer `report-file`.
 
 Example
 ```yml
@@ -81,7 +81,7 @@ jobs:
           api-key: ${{secrets.fossaApiKey}}
           run-tests: true
           generate-report: html
-      - run: echo '${{ steps.fossa.outputs.report }}' > report.html
+      - run: cp "${{ steps.fossa.outputs.report-file }}" report.html
 ```
 
 ## `test-diff-revision`

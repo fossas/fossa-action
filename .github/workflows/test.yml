@@ -130,7 +130,7 @@ jobs:
 
       - name: Demonstrate report output
         run: |
-          echo '${{ steps.example-generate-report.outputs.report }}' | jq
+          jq . "${{ steps.example-generate-report.outputs.report-file }}"
 
       - name: Checkout code
         uses: actions/checkout@v7

@@ -1,5 +1,7 @@
 import { error, setFailed, setOutput } from '@actions/core';
 import { exec, ExecListeners } from '@actions/exec';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   CONTAINER,
   FOSSA_API_KEY,
@@ -147,6 +149,11 @@ export async function report(): Promise<void> {
     throw new Error(`FOSSA failed to scan`);
   }
 
+  // Large reports blow GitHub's expression size limit when `report` is
+  // interpolated with ${{ }}, so also hand back a file path (#349).
+  const reportFile = join(process.env.RUNNER_TEMP || process.cwd(), `fossa-report.${REPORT_FORMAT}`);
+  writeFileSync(reportFile, stdout);
+  setOutput('report-file', reportFile);
   setOutput('report', stdout);
 }
 
