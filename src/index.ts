@@ -1,6 +1,6 @@
 import { error, setFailed, setOutput } from '@actions/core';
 import { exec, ExecListeners } from '@actions/exec';
-import { writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fetchFossaCli } from './download-cli.js';
@@ -154,7 +154,9 @@ export async function report(): Promise<void> {
 
   // Large reports exceed GitHub's expression size limit when read via `outputs.report`,
   // so also write the report to disk and expose its path.
-  const reportFile = join(process.env.RUNNER_TEMP || tmpdir(), `fossa-report.${REPORT_FORMAT || 'txt'}`);
+  // Unique dir per invocation so multiple generate-report steps in one job don't overwrite each other.
+  const reportDir = mkdtempSync(join(process.env.RUNNER_TEMP || tmpdir(), 'fossa-report-'));
+  const reportFile = join(reportDir, `fossa-report.${REPORT_FORMAT || 'txt'}`);
   writeFileSync(reportFile, stdout);
   setOutput('report-file', reportFile);
 }
