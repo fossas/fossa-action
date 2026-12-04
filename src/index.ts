@@ -1,5 +1,9 @@
 import { error, setFailed, setOutput } from '@actions/core';
 import { exec, ExecListeners } from '@actions/exec';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fetchFossaCli } from './download-cli.js';
 import {
   CONTAINER,
   FOSSA_API_KEY,
@@ -15,7 +19,6 @@ import {
   REPORT_FORMAT,
   WORKING_DIRECTORY,
 } from './config.js';
-import { fetchFossaCli } from './download-cli.js';
 
 // Github doesn't always collect exit codes correctly, so we check output
 const failedRegex = /(A fatal error occurred|Test failed\. Number of issues found)/;
@@ -148,6 +151,14 @@ export async function report(): Promise<void> {
   }
 
   setOutput('report', stdout);
+
+  // Large reports exceed GitHub's expression size limit when read via `outputs.report`,
+  // so also write the report to disk and expose its path.
+  // Unique dir per invocation so multiple generate-report steps in one job don't overwrite each other.
+  const reportDir = mkdtempSync(join(process.env.RUNNER_TEMP || tmpdir(), 'fossa-report-'));
+  const reportFile = join(reportDir, `fossa-report.${REPORT_FORMAT || 'txt'}`);
+  writeFileSync(reportFile, stdout);
+  setOutput('report-file', reportFile);
 }
 
 async function run() {
