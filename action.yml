@@ -13,7 +13,13 @@ inputs:
     required: false
   run-tests:
     description: >-
-      If set to `true` FOSSA will run the `fossa test` command.
+      If set to `true` FOSSA will run the `fossa test` command instead of a scan.
+      The revision must already have been scanned, either by an earlier step or by setting `analyze-before-test`.
+    default: false
+  analyze-before-test:
+    description: >-
+      If set to `true`, run a scan and then `fossa test` in a single step.
+      Requires `run-tests` to be set in order to take effect.
     default: false
   container:
     description: >-

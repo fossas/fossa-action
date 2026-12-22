@@ -45,9 +45,17 @@ jobs:
 ```
 
 ### `run-tests`
-**Optional** If set to `true` FOSSA will run the `fossa test` command.
+**Optional** If set to `true` FOSSA will run the `fossa test` command **instead of** a scan.
 
-If not set or set to `false` FOSSA will run normal scan behavior. In order to run tests, a scan must first be completed.
+If not set or set to `false` FOSSA will run normal scan behavior.
+
+The revision being tested must already have been scanned, otherwise the test fails with `Revision for locator (...) was not found`. Either scan in an earlier step (see [Running tests](#running-tests)), or set [`analyze-before-test`](#analyze-before-test) to do both in one step.
+
+### `analyze-before-test`
+**Optional** If set to `true`, FOSSA will run a scan and then `fossa test` in a single step. Defaults to `false`.
+
+Setting this field has no effect unless `run-tests` is `true`. Leave it unset if an earlier step already scans the project, or it will be scanned twice.
+
 Example
 ```yml
 jobs:
@@ -59,6 +67,7 @@ jobs:
         with:
           api-key: ${{secrets.FOSSA_API_KEY}}
           run-tests: true
+          analyze-before-test: true
 ```
 
 ## `generate-report`
@@ -256,7 +265,7 @@ jobs:
 ```
 
 ### Running tests
-This runs `fossa tests` after doing an initial scan.
+This runs `fossa test` after doing an initial scan. To do both in a single step, use [`analyze-before-test`](#analyze-before-test).
 
 ```yml
 jobs:
