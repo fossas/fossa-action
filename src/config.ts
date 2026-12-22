@@ -11,6 +11,7 @@ export const PINNED_CLI_VERSION = getInput('pinned-cli-version', getInputOptions
 export const FOSSA_API_KEY = getInput('api-key', getInputOptions(true));
 export const CONTAINER = getInput('container', getInputOptions());
 export const RUN_TESTS = getBooleanInput('run-tests', {required: false});
+export const ANALYZE_BEFORE_TEST = getBooleanInput('analyze-before-test', {required: false});
 export const TEST_DIFF_REV = getInput('test-diff-revision', {required: false});
 export const ENDPOINT = getInput('endpoint', getInputOptions());
 export const BRANCH = getInput('branch', getInputOptions());

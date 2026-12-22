@@ -8,6 +8,7 @@ import {
   CONTAINER,
   FOSSA_API_KEY,
   RUN_TESTS,
+  ANALYZE_BEFORE_TEST,
   TEST_DIFF_REV,
   ENDPOINT,
   BRANCH,
@@ -77,7 +78,7 @@ export async function analyze(): Promise<void> {
   // eslint-disable-next-line @typescript-eslint/naming-convention
   const defaultOptions = { env: { ...process.env, PATH, FOSSA_API_KEY }, cwd: WORKING_DIRECTORY, listeners };
 
-  if (!RUN_TESTS) {
+  if (!RUN_TESTS || ANALYZE_BEFORE_TEST) {
     output = '';
     const exitCode = await exec('fossa', [...getArgs(['analyze']), CONTAINER], defaultOptions);
 
@@ -85,7 +86,9 @@ export async function analyze(): Promise<void> {
     if (exitCode !== 0 || output.match(failedRegex)) {
       throw new Error(`FOSSA failed to scan`);
     }
-  } else if (RUN_TESTS) {
+  }
+
+  if (RUN_TESTS) {
     output = '';
     const args = [...getArgs(['test']), CONTAINER];
 

@@ -39,6 +39,15 @@ jobs:
       - name: Build
         run: yarn build
 
+      # Keep this before any other scan: on a new commit the revision doesn't exist in
+      # FOSSA yet, so this step fails if analyze-before-test doesn't scan first.
+      - name: Run FOSSA scan and test in one step
+        uses: ./
+        with:
+          api-key: ${{secrets.fossaApiKey}}
+          run-tests: true
+          analyze-before-test: true
+
       - name: Run FOSSA scan in debug mode and upload build data
         uses: ./
         with:
